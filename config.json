@@ -1,0 +1,22 @@
+{
+  "host": "0.0.0.0",
+  "port": 3000,
+  "starting": 10000,
+  "min": 1,
+  "max": 5000,
+  "jackpot": 25000,
+  "blackjackSeats": 5,
+  "decks": 6,
+  "hitSoft17": false,
+  "turnSeconds": 25,
+  "capacity": 24,
+  "games": {
+    "roulette": true,
+    "blackjack": true,
+    "poker": true,
+    "slot1": true,
+    "slot2": true
+  },
+  "maxRooms": 48,
+  "emptyMinutes": 120
+}

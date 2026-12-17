@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#091717" />
+    <title>Casino Imperial · Salas multijugador</title>
+    <link rel="icon" href="/assets/spade.svg" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <link rel="stylesheet" href="/css/rooms.css" />
+  </head>
+  <body>
+    <main id="stage">
+      <header hidden>
+        <button id="invite" data-ui="invite" aria-label="Compartir sala"><span>♠</span> <b></b></button>
+        <div class="fill"></div>
+        <button data-ui="people" id="people"></button><button data-ui="profile" id="profile"></button>
+        <div id="money"></div>
+        <button id="manage" data-ui="admin" hidden>Administrar</button
+        ><button data-ui="menu" aria-label="Menú" title="Menú · Esc">☰</button>
+      </header>
+      <section id="scene">
+        <canvas id="world"></canvas>
+        <section id="login">
+          <div id="entry">
+            <div class="crest" aria-hidden="true">♠</div>
+            <h1>Casino Imperial</h1>
+            <p class="caps">Salón multijugador</p>
+            <form id="auth" autocomplete="off">
+              <div class="tabs">
+                <button type="button" class="selected" id="tab-join">Unirme</button>
+                <button type="button" id="tab-create">Crear sala</button>
+              </div>
+              <label
+                >Tu apodo<input
+                  autocomplete="nickname"
+                  minlength="3"
+                  maxlength="18"
+                  name="name"
+                  required
+                  placeholder="Elige un apodo"
+                  spellcheck="false"
+              /></label>
+              <label id="code-label"
+                >Código de sala<input
+                  id="code"
+                  name="code"
+                  minlength="8"
+                  maxlength="8"
+                  autocapitalize="characters"
+                  placeholder="8 caracteres"
+                  spellcheck="false"
+                  required
+              /></label>
+              <div id="new-room" hidden>
+                <label
+                  >Nombre de la sala<input
+                    name="title"
+                    minlength="2"
+                    maxlength="36"
+                    placeholder="Mesa de amigos"
+                    disabled
+                /></label>
+                <fieldset>
+                  <label><input type="radio" name="visibility" value="private" checked /> Privada</label>
+                  <label><input type="radio" name="visibility" value="public" /> Pública</label>
+                </fieldset>
+                <small id="privacy"></small>
+              </div>
+              <button class="primary" id="submit" disabled>Entrar en la sala →</button>
+            </form>
+            <p id="entry-error" role="status" hidden></p>
+            <button type="button" id="back" hidden></button>
+            <section id="directory">
+              <div class="subhead">
+                <h2>Salas públicas</h2>
+                <span id="room-count"></span>
+              </div>
+              <div id="rooms">Buscando salas…</div>
+            </section>
+            <small class="fineprint">Solo fichas virtuales · Sin valor monetario</small>
+          </div>
+        </section>
+        <div id="info" hidden></div>
+        <div id="cameras" hidden></div>
+        <div id="hint" hidden></div>
+        <div id="stick" aria-label="Control de movimiento" hidden><div></div></div>
+        <div id="lift" hidden>
+          <button type="button" aria-label="Subir">↑</button
+          ><button type="button" aria-label="Bajar">↓</button>
+        </div>
+        <div id="connection">Conectando…</div>
+        <div id="toast" role="status" hidden></div>
+      </section>
+      <footer hidden></footer>
+    </main>
+    <dialog id="modal"></dialog>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

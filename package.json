@@ -1,0 +1,21 @@
+{
+  "name": "casino-imperial",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Casino 3D multijugador con salas y fichas virtuales",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.0",
+    "@fontsource/cinzel": "^5.2.0",
+    "express": "^5.1.0",
+    "three": "^0.180.0",
+    "ws": "^8.18.3"
+  }
+}

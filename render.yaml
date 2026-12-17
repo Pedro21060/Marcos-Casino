@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: casino-imperial
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev --ignore-scripts --no-fund --no-audit
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: '24.24.0'
+      - key: NODE_ENV
+        value: production

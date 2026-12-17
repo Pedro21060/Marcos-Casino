@@ -1,0 +1,554 @@
+body {
+  overscroll-behavior: none;
+}
+body,
+button,
+canvas {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  touch-action: manipulation;
+}
+#stage {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+#login {
+  display: block;
+  padding: 0;
+  background:
+    linear-gradient(90deg, #051010 0%, #061112f5 25%, #061112b3 43%, transparent 76%),
+    linear-gradient(0deg, #020a0b88, transparent);
+}
+#login:before {
+  display: none;
+}
+#entry {
+  width: min(35rem, 39%);
+  min-height: 100%;
+  margin-left: 7%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  padding: 3rem 0;
+  text-align: center;
+}
+.crest {
+  font: 2.5rem Georgia;
+  color: var(--gold);
+  line-height: 1;
+}
+#entry h1 {
+  font-size: clamp(2rem, 3.8vw, 4.1rem);
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  margin: 0.33rem 0;
+}
+#entry .caps {
+  justify-content: center;
+  letter-spacing: 0.33em;
+  margin: 0.32rem 0 1.65rem;
+}
+#auth {
+  width: 100%;
+  margin: 0;
+  gap: 1.04rem;
+  text-align: left;
+}
+#auth .tabs button {
+  padding: 1rem;
+  font-size: 1.05rem;
+}
+#auth input {
+  padding: 1rem;
+  background: #061413b8;
+  border-color: #93876880;
+}
+#auth input:focus {
+  border-color: var(--gold);
+}
+#auth .selected {
+  background: #d7ac5317;
+  color: #ffe4aa;
+}
+#auth #code {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+}
+#code::placeholder {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-weight: 400;
+}
+#new-room {
+  display: grid;
+  gap: 1rem;
+}
+#new-room fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: flex;
+  gap: 0.85rem;
+}
+#new-room fieldset label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 1rem 0.5rem;
+  cursor: pointer;
+}
+#new-room label:has(:checked) {
+  background: #d7ac5324;
+  border-color: #f6cb78;
+  color: #ffdd9e;
+}
+#new-room input[type='radio'] {
+  accent-color: #e9bb71;
+  width: auto;
+}
+#new-room small {
+  min-height: 2.5em;
+}
+#entry-error {
+  color: #ffb6a6;
+  margin: 0.9rem 0 0;
+}
+#directory {
+  margin-top: 1.6rem;
+  border-top: 1px solid #e8ba6e3d;
+  padding-top: 1.05rem;
+  text-align: left;
+}
+.subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+.subhead h2 {
+  font-size: 1.2rem;
+}
+#room-count {
+  background: #20332f;
+  color: #ddc491;
+  border-radius: 20px;
+  min-width: 1.9rem;
+  text-align: center;
+  padding: 0.3rem 0.6rem;
+  font-weight: bold;
+}
+#rooms {
+  max-height: min(20vh, 14rem);
+  overflow: auto;
+  display: grid;
+  gap: 0.43rem;
+  color: #c1cdca;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.room-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.18rem 0.62rem;
+  text-align: left;
+  background: #11201fc7;
+  padding: 0.7rem 1rem;
+}
+.room-card strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.room-card span {
+  grid-row: 1/3;
+  grid-column: 2;
+  color: #f5ce85;
+}
+#back {
+  margin-top: 0.78rem;
+}
+.fineprint {
+  margin-top: 1.7rem;
+}
+#invite {
+  color: var(--gold);
+  display: flex;
+  gap: 0.68rem;
+  align-items: center;
+  letter-spacing: 0.105em;
+  font-size: 1.03rem;
+}
+#invite span {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.roomcode {
+  color: var(--gold);
+  font-size: 1.96rem;
+  letter-spacing: 0.11em;
+}
+#stick,
+#lift {
+  position: absolute;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#stick {
+  width: clamp(80px, 22vw, 116px);
+  aspect-ratio: 1;
+  border: 1px solid #ffdc988c;
+  border-radius: 50%;
+  background: #07131479;
+  display: grid;
+  place-items: center;
+  bottom: 4.7rem;
+  left: 1.4rem;
+  box-shadow: inset 0 0 22px #090f108c;
+}
+#stick div {
+  width: 43%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #ffdfac, #c09351);
+  box-shadow: 0 3px 8px #000b;
+  border: 1px solid #ffedc8;
+}
+#lift {
+  bottom: 4.7rem;
+  right: 1.4rem;
+  display: grid;
+  gap: 6px;
+}
+#lift button {
+  font-size: 1.4rem;
+  touch-action: none;
+}
+#world {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.pad-trigger {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+#bets {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 0.38rem;
+  padding: 0.3rem 0.22rem;
+  max-height: 40dvh;
+  overflow: auto;
+}
+#bets button {
+  padding: 0.35rem 0.05rem;
+  font-size: 0.94rem;
+  position: relative;
+  min-height: 42px;
+}
+#bets button[data-placed] {
+  border: 2px solid #ffd875;
+}
+#bets button[data-placed]:after {
+  content: attr(data-placed);
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  border-radius: 8px;
+  padding: 0 4px;
+  font-size: 0.72rem;
+  color: #3b2505;
+  background: #f8cc79;
+}
+#pad-status {
+  font-size: 0.94rem;
+}
+#info h3 {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1051px) and (max-width: 1280px) {
+  footer {
+    gap: 0.42rem;
+    padding: 0.76rem;
+  }
+  footer button {
+    padding: 0.74rem 0.69rem;
+  }
+}
+@media (max-width: 900px) {
+  #entry {
+    width: min(38rem, 46%);
+    margin-left: 5%;
+  }
+  #login {
+    background: linear-gradient(90deg, #051010fa 10%, #061112dc 43%, #06111235 82%);
+  }
+  #entry h1 {
+    font-size: 4.32vw;
+  }
+}
+@media (max-width: 700px) {
+  #login {
+    background: linear-gradient(180deg, transparent 0, #0611125e 10%, #051415ee 34%, #061011 91%);
+  }
+  #entry {
+    width: min(88%, 39rem);
+    margin: auto;
+    padding: clamp(62px, 13dvh, 155px) 0 26px;
+    justify-content: center;
+  }
+  #entry h1 {
+    font-size: clamp(2rem, 8vw, 3.45rem);
+    text-shadow: 0 2px 6px #0006;
+  }
+  .crest {
+    font-size: 2rem;
+  }
+  #entry .caps {
+    margin: 0.5rem 0 1.3rem;
+  }
+  #new-room label,
+  #auth label,
+  #entry button {
+    font-size: 1.1rem;
+  }
+  #auth input,
+  dialog input,
+  dialog select {
+    font-size: 16px;
+  }
+  #rooms {
+    max-height: 20dvh;
+  }
+  .fineprint {
+    font-size: 0.93rem;
+  }
+  #scene:has(#login:not([hidden])) canvas {
+    position: absolute;
+    top: -23%;
+  }
+  #connection {
+    display: none;
+  }
+  #invite {
+    font-size: 0.94rem;
+    letter-spacing: 0.03em;
+  }
+  #invite span,
+  #profile,
+  #manage,
+  .fill {
+    display: none;
+  }
+  header {
+    justify-content: space-between;
+    gap: 0.26rem;
+    flex-wrap: nowrap;
+    min-height: 4.3rem;
+    padding: 0.42rem;
+  }
+  header button {
+    min-height: 36px;
+    font-size: 0.95rem;
+  }
+  #money {
+    gap: 0.71rem;
+  }
+  #money b {
+    font-size: 1.06rem;
+  }
+  #info {
+    max-width: 53%;
+    line-height: 1.45;
+    max-height: 40%;
+    overflow: auto;
+    pointer-events: auto;
+    font-size: 0.86rem;
+  }
+  #info .kicker {
+    font-size: 0.69rem;
+    letter-spacing: 0.06em;
+  }
+  #info h3 {
+    font-size: 1.02rem;
+  }
+  #cameras {
+    max-width: 43%;
+    gap: 0.3rem;
+    padding: 0.34rem;
+  }
+  #cameras button,
+  #cameras select {
+    min-height: 34px;
+    padding: 0.42rem 0.65rem;
+    font-size: 1rem;
+  }
+  #cameras select {
+    width: 100%;
+  }
+  #cameras [data-ui='cycle'] {
+    display: none;
+  }
+  #hint {
+    bottom: 0.58rem;
+    max-width: 96%;
+    font-size: 0.89rem;
+    white-space: normal;
+    width: max-content;
+    text-align: center;
+    line-height: 1.4;
+    max-height: 4.1rem;
+    padding: 0.57rem 0.8rem;
+  }
+  #toast {
+    top: 26%;
+    width: max-content;
+    max-width: 90%;
+    padding: 0.83rem 1.12rem;
+  }
+  footer {
+    gap: 0.42rem;
+    padding: 0.72rem 0.5rem 0.76rem;
+    max-height: 36dvh;
+    overflow: auto;
+  }
+  footer button {
+    font-size: 0.93rem;
+    padding: 0.56rem 0.64rem;
+    min-height: 37px;
+  }
+  footer .chips,
+  dialog .chips {
+    width: 100%;
+    justify-content: space-evenly;
+    gap: 0.32rem;
+    padding: 0.45rem 0 0.76rem;
+  }
+  button.chip {
+    width: clamp(34px, 11vw, 49px);
+    height: clamp(34px, 11vw, 49px);
+    font-size: 1rem;
+    min-height: unset;
+    flex: none;
+  }
+  dialog {
+    padding: 1.05rem;
+    max-height: 90dvh;
+  }
+  dialog .row > * {
+    flex: 1 1 43%;
+  }
+  dialog .top h2 {
+    font-size: 1.36rem;
+  }
+  dialog .line {
+    gap: 0.58rem;
+    font-size: 1.01rem;
+  }
+  dialog button {
+    min-height: 39px;
+  }
+  dialog table {
+    display: block;
+    max-width: 100%;
+    overflow: auto;
+  }
+  dialog th,
+  dialog td {
+    min-width: 6.7rem;
+  }
+  dialog td:last-child {
+    min-width: 13rem;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #entry {
+    padding: 1.5rem 0 2.4rem;
+  }
+  #entry .caps,
+  .crest,
+  #hint,
+  #connection {
+    display: none;
+  }
+  #auth {
+    gap: 0.7rem;
+  }
+  #auth input,
+  #auth button {
+    padding: 0.65rem;
+  }
+  header {
+    min-height: 0;
+    padding: 0.24rem;
+    gap: 0.46rem;
+  }
+  header button {
+    padding: 0.34rem 0.68rem;
+    min-height: 30px;
+  }
+  #money div {
+    display: flex;
+    align-items: center;
+    gap: 0.46rem;
+  }
+  #money b {
+    font-size: 1rem;
+  }
+  #info {
+    top: 0.4rem;
+    max-width: 35%;
+    font-size: 0.78rem;
+    line-height: 1.3;
+  }
+  #cameras {
+    top: 0.4rem;
+    right: 0.4rem;
+    padding: 0.18rem;
+  }
+  #cameras button,
+  #cameras select {
+    min-height: 28px;
+    padding: 0.35rem;
+    font-size: 0.84rem;
+    width: auto;
+  }
+  #stick,
+  #lift {
+    bottom: 1.3rem;
+  }
+  #stick {
+    width: 75px;
+  }
+  footer {
+    gap: 0.43rem;
+    min-height: 0;
+    max-height: 29dvh;
+    padding: 0.68rem 0.4rem;
+    overflow: auto;
+  }
+  footer button {
+    font-size: 0.84rem;
+    padding: 0.44rem;
+    min-height: 31px;
+  }
+  footer .chips {
+    width: auto;
+    gap: 0.43rem;
+    padding: 0;
+  }
+  button.chip {
+    height: 2.76rem;
+    width: 2.76rem;
+    font-size: 0.86rem;
+    min-height: 0;
+  }
+}
