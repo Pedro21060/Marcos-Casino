@@ -34,6 +34,7 @@ export function person(parent, style = 0, seated = false, name = '') {
   for (let i = 0; i < 3; i++) ball(vest, gold, 0, 0.295 - i * 0.075, 0.138, 0.008)
   batch(vest)
   const arms = [],
+    knees = [],
     legs = []
   for (const s of [-1, 1]) {
     const upper = group(torso, s * 0.211, 0.433, 0)
@@ -53,6 +54,7 @@ export function person(parent, style = 0, seated = false, name = '') {
       calf.rotation.x = 1.38
     }
     arms.push([upper, fore])
+    knees.push(calf)
     legs.push(thigh)
   }
   let label
@@ -112,6 +114,52 @@ export function person(parent, style = 0, seated = false, name = '') {
         b.rotation.x += 0.43
       }
       if (sweep) a.rotation.y += (i ? -1 : 1) * sweep * 0.53
+    })
+    if (seated || !name) return
+    const elapsed = (ms - (t.emote?.at || 0)) / 1000
+    const fade = t.emote ? Math.max(0, Math.min(1, elapsed * 4, (10 - elapsed) * 4)) : 0
+    body.position.set(0, 0, 0)
+    torso.rotation.z = 0
+    knees.forEach((k) => (k.rotation.x = 0))
+    if (!fade) return
+    const style = t.emote.style,
+      beat = elapsed * 2 * pi,
+      step = Math.sin(beat),
+      pulse = (1 - Math.cos(beat * 2)) / 2,
+      robot = Math.tanh(step * 6)
+    body.position.x = fade * 0.09 * (style === 'robot' ? robot : step)
+    body.position.y = fade * (style === 'shuffle' ? 0.038 : -0.04) * pulse
+    torso.rotation.z = -fade * 0.14 * step
+    torso.rotation.y += fade * 0.32 * (style === 'robot' ? robot : Math.cos(beat))
+    head.rotation.x += fade * pulse * 0.19
+    arms.forEach(([upper, fore], i) => {
+      const side = i ? 1 : -1,
+        lift = Math.max(0, side * step)
+      let shoulder, elbow, spread
+      if (style === 'disco') {
+        shoulder = i ? -0.4 : -0.6
+        spread = i ? 1.86 + 0.89 * step : 0.5
+        elbow = i ? -0.22 : -1.3
+      } else if (style === 'shuffle') {
+        shoulder = -0.28 + side * step * 0.85
+        spread = 0.28
+        elbow = -1.05
+      } else if (style === 'robot') {
+        shoulder = -0.85 + side * robot * 0.7
+        spread = 0.51
+        elbow = -1.52 - 0.42 * side * robot
+      } else {
+        const wave = beat + side * 1.1
+        shoulder = -0.55
+        spread = 1.6 + Math.sin(wave)
+        elbow = -0.72 + 0.52 * Math.cos(wave)
+        fore.rotation.z = fade * side * 0.52 * Math.sin(wave - 1)
+      }
+      upper.rotation.x += (shoulder - upper.rotation.x) * fade
+      upper.rotation.z += (side * spread - upper.rotation.z) * fade
+      fore.rotation.x += (elbow - fore.rotation.x) * fade
+      legs[i].rotation.x -= fade * lift * (style === 'shuffle' ? 0.88 : 0.32)
+      knees[i].rotation.x = fade * lift * (style === 'shuffle' ? 1.16 : 0.55)
     })
   }
   return { root, animate, label }

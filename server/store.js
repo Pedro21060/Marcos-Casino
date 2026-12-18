@@ -1,3 +1,4 @@
+import { arcadeGames } from '../public/js/odds.js'
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID, createHash } from 'node:crypto'
 export const digest = (token) => createHash('sha256').update(token).digest('hex')
@@ -24,7 +25,7 @@ export function validate(cfg) {
     cfg.max >= 2 * cfg.min && DENOMS.some((n) => n >= cfg.min && n <= cfg.max),
     'Máximo de al menos el doble del mínimo. Incluye una ficha válida.',
   )
-  for (const k of Object.keys(games)) check(typeof cfg.games[k] === 'boolean')
+  for (const k of Object.keys({ ...games, ...arcadeGames })) check(typeof cfg.games[k] === 'boolean')
 }
 export class Bank {
   constructor(file) {
@@ -40,6 +41,7 @@ export class Bank {
     const { min, max, starting, games, jackpot } = config
     const saved = this.db.prepare('select json from setup').get()
     this.settings = saved ? JSON.parse(saved.json) : { min, max, starting, games: { ...games }, jackpot }
+    this.settings.games = { ...games, ...this.settings.games }
     validate(this.settings)
     this.tx(() => {
       for (const p of this.db.prepare('select * from users where held>0').all()) {

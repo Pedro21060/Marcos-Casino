@@ -1,3 +1,5 @@
+import { Arcade } from './arcade.js'
+import { arcadeGames, dances } from '../public/js/odds.js'
 import { check, release, inTable } from './economy.js'
 import { games, dist } from '../public/js/rules.js'
 import { config } from './settings.js'
@@ -24,6 +26,7 @@ export class Hall {
     this.chat = []
     this.tables = {}
     this.caps = {}
+    this.arcade = new Arcade(this)
     for (const [k, e] of Object.entries(engines)) {
       this.tables[k] = e.make()
       this.caps[k] = k === 'blackjack' ? config.blackjackSeats : games[k].cap
@@ -45,7 +48,8 @@ export class Hall {
         table: null,
         seat: -1,
       }
-      u.record = (amount, detail, kind) => this.bank.record(p, amount, detail, kind, u.table)
+      u.record = (amount, detail, kind) =>
+        this.bank.record(p, amount, detail, kind, u.table || u.arcade || null)
       this.players.set(u.id, u)
     }
     u.ws?.close(4001)
@@ -71,6 +75,7 @@ export class Hall {
     this.tables[k] = engines[k].make()
   }
   control(k, op, actor, why, now) {
+    if (typeof k === 'string' && Object.hasOwn(arcadeGames, k)) return this.arcade.control(k, op, actor, why)
     check(typeof k === 'string' && Object.hasOwn(engines, k))
     const t = this.tables[k]
     if (op === 'reset' || op === 'disable') {
@@ -92,9 +97,20 @@ export class Hall {
     this.bank.save()
   }
   action(u, a, now) {
+    if (a.type === 'arcade') return this.arcade.act(u, a, now)
+    if (a.type === 'emote') {
+      check(!u.table && !u.arcade, 'Levántate para bailar')
+      check(a.style === 'stop' || (typeof a.style === 'string' && Object.hasOwn(dances, a.style)))
+      check(a.style === 'stop' || !u.emote || now - u.emote.at > 400, 'Espera un instante')
+      u.dx = u.dz = 0
+      u.emote = a.style === 'stop' ? null : { style: a.style, at: now }
+      return
+    }
     if (a.type === 'move') {
+      if (u.arcade) return
       check(!u.table && [a.x, a.z, a.yaw].every(Number.isFinite))
       const len = Math.max(1, Math.hypot(a.x, a.z))
+      if (a.x || a.z) u.emote = null
       u.dx = a.x / len
       u.dz = a.z / len
       this.rotated = true
@@ -112,6 +128,7 @@ export class Hall {
       this.chat = this.chat.slice(-35)
       return
     }
+    check(!u.arcade, 'Sal de Arcade primero')
     if (a.type === 'leave') return this.leave(u)
     const k = a.key
     check(typeof k === 'string' && Object.hasOwn(engines, k) && this.settings.games[k], 'Mesa cerrada')
@@ -128,6 +145,7 @@ export class Hall {
       }[k]
       const seat = a.watch ? -1 : (a.seat ?? preferred?.find((i) => free.includes(i)) ?? free[0] ?? -1)
       check(seat === -1 || free.includes(seat), 'Asiento ocupado')
+      u.emote = null
       u.table = k
       u.seat = seat
       u.dx = u.dz = 0
@@ -142,7 +160,7 @@ export class Hall {
     t.actor = u.id
   }
   tick(now, dt) {
-    let changed = false,
+    let changed = this.arcade.tick(now),
       moved = false
     for (const [k, e] of Object.entries(engines)) {
       const t = this.tables[k]
@@ -154,6 +172,10 @@ export class Hall {
       }
     }
     for (const u of this.players.values()) {
+      if (u.emote && now - u.emote.at >= 10000) {
+        u.emote = null
+        changed = true
+      }
       if (!u.ws && now - u.last > 45000 && !busy(u)) {
         this.leave(u)
         this.players.delete(u.id)
@@ -182,6 +204,7 @@ export class Hall {
       table: v.table,
       seat: v.seat,
       online: !!v.ws,
+      emote: v.emote,
       held: v.profile.held,
     }))
     for (const u of all)
@@ -201,6 +224,7 @@ export class Hall {
           players,
           profile: u.profile,
           tables,
+          arcade: this.arcade.view(u),
           settings: this.settings,
           caps: this.caps,
           chat: this.chat,

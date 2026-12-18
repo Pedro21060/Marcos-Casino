@@ -1,3 +1,5 @@
+import { ArcadePanel } from './arcade.js'
+import { arcadeGames, dances } from './odds.js'
 import { invitation } from './lobby.js'
 import {
   games,
@@ -53,7 +55,7 @@ const phases = {
 }
 const stakeLabel = (s) =>
   s.w ? s.label : { 2: 'Caballo', 3: 'Calle', 4: 'Cuadro', 6: 'Seisena' }[s.nums.length] + ' ' + s.key
-const zoneName = (k) => games[k]?.name || 'Salón'
+const zoneName = (k) => games[k]?.name || arcadeGames[k] || 'Salón'
 let toastTimer
 export function notify(msg, win = false) {
   const el = $('#toast')
@@ -71,12 +73,21 @@ export class UI {
     this.n = 25
     this.lines = 1
     this.modal = $('#modal')
+    this.arcade = new ArcadePanel(this)
+    this.modal.oncancel = (e) => {
+      if (this.panel === 'arcade') {
+        e.preventDefault()
+        this.arcade.close()
+      }
+    }
     this.modal.onclose = () => {
+      if (this.modal.open) return
       world.locked = false
       this.panel = null
     }
     this.modal.onclick = (e) => {
-      if (e.target === this.modal && e.clientX < this.modal.getBoundingClientRect().left) this.modal.close()
+      if (e.target === this.modal && e.clientX < this.modal.getBoundingClientRect().left)
+        this.click({ ui: 'close' })
     }
     world.onSpot = (s, remove, uid) => this.game(remove ? 'remove' : 'bet', { spot: s.key, n: this.n, uid })
     world.onStack = (remove) => this.game(remove ? 'clear' : 'bet', { n: this.n })
@@ -158,6 +169,32 @@ export class UI {
       if (confirm('¿Cerrar esta sala para todos y borrar sus fichas e historial?')) this.send('closeRoom')
       return
     }
+    if (ui === 'look') return this.w.look()
+    if (ui === 'full') {
+      const change = document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen()
+      change.catch(() => notify('Pantalla completa no disponible'))
+      return
+    }
+    if (ui === 'arcade') return this.arcade.open()
+    if (ui === 'close' && this.panel === 'arcade') return this.arcade.close()
+    if (ui === 'dances' && !this.k)
+      return this.show(
+        'dances',
+        'Bailes',
+        '<div class="stack">' +
+          Object.entries(dances)
+            .map(([k, name]) => btn('dance', name, '', 'data-k="' + k + '"'))
+            .join('') +
+          btn('dance', 'Parar', '', 'data-k="stop"') +
+          '<small>El baile dura 10 segundos. Camina para parar.</small></div>',
+      )
+    if (ui === 'dance') {
+      this.modal.close()
+      if (k !== 'stop' && this.w.mode !== 'third') this.w.camera('third')
+      return this.send('emote', { style: k })
+    }
     if (ui === 'pad') return this.pad.open()
     if (ui === 'close') return this.modal.close()
     if (ui === 'logout') return this.send('logout')
@@ -211,7 +248,7 @@ export class UI {
   cameras() {
     const m = this.w.available()
     $('#cameras').innerHTML =
-      `<select aria-label="Cámara">${m.map((k) => `<option value="${k}" ${k === this.w.mode ? 'selected' : ''}>${modes[k]}</option>`).join('')}</select>${btn('cycle', 'C') + btn('chat', 'Chat') + btn('prefs', '⚙')}`
+      `<select aria-label="Cámara">${m.map((k) => `<option value="${k}" ${k === this.w.mode ? 'selected' : ''}>${modes[k]}</option>`).join('')}</select>${btn('cycle', 'C') + (!this.k ? btn('look', 'Mirar · F') : '') + (document.fullscreenEnabled ? btn('full', '⛶', '', 'title="Pantalla completa" aria-label="Pantalla completa"') : '') + btn('chat', 'Chat') + btn('prefs', '⚙')}`
     $('#cameras select').onchange = (e) => {
       this.w.camera(e.target.value)
     }
@@ -220,6 +257,7 @@ export class UI {
     const first = !this.s
     this.s = s
     this.w.set(s)
+    this.arcade.sync(s)
     if (first) {
       $('#login').hidden = true
       for (const k of ['header', 'footer', '#cameras', '#hint', '#info']) $(k).hidden = false
@@ -251,7 +289,7 @@ export class UI {
         ? 'WASD · Espacio para subir · Mayús para bajar'
         : this.w.dest
           ? 'Caminando hacia ' + zoneName(this.w.dest.k) + ' · WASD para cancelar'
-          : 'WASD para caminar · Arrastra para mirar · C cambia la vista'
+          : 'WASD para caminar · F para mirar · C cambia la vista'
     if (!k) {
       const near = nearby(this.me.x, this.me.z)
       if (near) msg = 'E para jugar · ' + zoneName(near) + '   /   V para observar'
@@ -284,7 +322,10 @@ export class UI {
         msg = 'Toca para apostar · Mantén pulsado para quitar'
       if (this.w.mode === 'free') msg = 'Arrastra para mirar · Usa las flechas de altura'
     }
-    $('#hint').textContent = msg
+    $('#hint').textContent =
+      document.pointerLockElement || this.w.loose
+        ? 'Mueve el ratón para mirar · Esc para liberar · E para jugar'
+        : msg
   }
   chips() {
     return (
@@ -309,6 +350,8 @@ export class UI {
     let b = ''
     if (!k) {
       b =
+        btn('arcade', 'Arcade', 'arcade-entry') +
+        btn('dances', 'Bailes') +
         `<small class="extra">Ir a</small>` +
         Object.entries(games)
           .map(([k, g]) =>
@@ -498,6 +541,7 @@ export class UI {
     )
   }
   show(panel, title, content, wide = false) {
+    this.w.releaseLook()
     this.panel = panel
     this.w.locked = true
     this.w.keys.clear()
@@ -545,6 +589,7 @@ export class UI {
         panel,
         'Menú',
         '<div class="stack">' +
+          (!this.k ? btn('arcade', 'Arcade', 'arcade-entry') + btn('dances', 'Bailes') : '') +
           btn('invite', 'Invitar a la sala') +
           btn('profile', 'Perfil e inventario') +
           btn('history', 'Movimientos') +
@@ -652,6 +697,19 @@ export class UI {
     .map(
       ([k, g]) =>
         `<div class="line"><strong>${g.name}</strong>${(cfg.games[k] ? [this.s.tables[k].paused ? ['resume', 'Reanudar'] : ['pause', 'Pausar'], ['reset', 'Reiniciar'], ['disable', 'Cerrar']] : [['enable', 'Abrir']]).map(([cmd, label]) => btn('tableop', label, '', `data-k="${k}" data-cmd="${cmd}"`)).join('')}</div>`,
+    )
+    .join('')}<h3>Arcade</h3>${Object.entries(arcadeGames)
+    .map(
+      ([key, name]) =>
+        `<div class="line"><strong>${name}</strong>${(cfg.games[key]
+          ? [
+              ['reset', 'Reiniciar'],
+              ['disable', 'Cerrar'],
+            ]
+          : [['enable', 'Abrir']]
+        )
+          .map(([cmd, label]) => btn('tableop', label, '', `data-k="${key}" data-cmd="${cmd}"`))
+          .join('')}</div>`,
     )
     .join('')}${btn('closeRoom', 'Cerrar sala para todos', 'danger')}</div>`,
       true,

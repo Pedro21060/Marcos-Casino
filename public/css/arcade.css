@@ -1,0 +1,419 @@
+.arcade-entry {
+  background: linear-gradient(115deg, #154d4c, #1d384b);
+  border-color: #65dfc5;
+  color: #99ffe1;
+}
+#cameras [data-ui='full'] {
+  font-size: 1.28rem;
+  line-height: 1;
+}
+@media (pointer: coarse) {
+  #cameras [data-ui='look'] {
+    display: none;
+  }
+}
+dialog.arcade {
+  --mint: #68f2c4;
+  --line: #334653;
+  background: linear-gradient(140deg, #17232f, #0c131d 70%);
+  color: #e7edf5;
+  padding: 1.4rem;
+  width: min(940px, 96vw);
+  border: 1px solid #48596d;
+  border-radius: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  max-height: 96dvh;
+  overscroll-behavior: contain;
+}
+.arcade .top {
+  margin: 0 0 0.85rem;
+  padding: 0;
+  border: 0;
+}
+.arcade .top h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font:
+    800 1.65rem Manrope,
+    sans-serif;
+  letter-spacing: -0.03em;
+  color: white;
+}
+#wallet {
+  font-size: 1.04rem;
+  color: var(--gold);
+  letter-spacing: normal;
+}
+.arcade button,
+.arcade select,
+.arcade input {
+  background: #1b2a39;
+  color: #ebf3fb;
+  padding: 0.65rem;
+  border-radius: 0.6rem;
+  min-height: 40px;
+}
+.arcade label,
+.arcade small {
+  color: #a6bad1;
+}
+#arc-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  background: #0a1019;
+  padding: 0.35rem;
+  border-radius: 0.9rem;
+  margin-bottom: 1rem;
+}
+#arc-tabs button {
+  border: 1px solid transparent;
+  background: none;
+  color: #b9c9dd;
+}
+#arc-tabs button[aria-pressed='true'] {
+  color: var(--mint);
+  background: #19393a;
+  border-color: #68f2c44a;
+  opacity: 1;
+}
+#arc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(255px, 1fr);
+  gap: 1rem;
+}
+#arc-visual,
+#bet-box {
+  border-radius: 1rem;
+  border: 1px solid #243749;
+  min-width: 0;
+}
+#arc-visual {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  height: clamp(335px, 54dvh, 470px);
+  background: radial-gradient(ellipse at 50% 30%, #1d3349, transparent 71%), #09121e;
+}
+#board {
+  cursor: default;
+  touch-action: pan-y;
+  min-height: 0;
+}
+#bet-box {
+  background: #131e2c;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: center;
+}
+#stake,
+#params {
+  display: flex;
+  gap: 0.45rem;
+}
+#stake input {
+  background: #0b141f;
+  font-weight: 800;
+}
+#stake button {
+  min-width: 40px;
+  padding: 0.4rem;
+}
+#params label {
+  flex: 1;
+}
+#params select {
+  padding-inline: 0.4rem;
+}
+#params:empty {
+  display: none;
+}
+#params output {
+  display: inline;
+  color: var(--mint);
+}
+#params label:has(output) {
+  display: block;
+  flex: 1.25;
+}
+#a-chance {
+  accent-color: var(--mint);
+  padding: 0;
+  display: block;
+  margin: 0;
+}
+#arc-result {
+  font-size: 1.06rem;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#preview {
+  font-size: 0.98rem;
+  color: #c5d5e5;
+}
+#play {
+  background: var(--mint);
+  border: 0;
+  font-size: 1.18rem;
+  min-height: 48px;
+  color: #0c2821;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+#limits {
+  text-align: center;
+}
+.positive,
+#flight b {
+  color: var(--mint);
+}
+.negative,
+#flight.down b {
+  color: #ff7495;
+}
+#grid25 {
+  height: min(91%, 440px);
+  aspect-ratio: 1;
+  max-width: 96%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: clamp(4px, 0.75vw, 9px);
+}
+#grid25 button {
+  padding: 0;
+  min-height: 0;
+  color: #7b95bc;
+  background: linear-gradient(145deg, #344d67, #22354b);
+  border: 1px solid #526882;
+  border-bottom: 4px solid #17283e;
+  border-radius: 17%;
+  display: grid;
+  place-items: center;
+}
+#grid25 button:not([class]):after,
+#grid25 button[class='']:after {
+  content: '';
+  border: 1px solid #7d93ad8a;
+  width: 17%;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  border-radius: 22%;
+}
+#grid25 button:disabled {
+  opacity: 0.64;
+}
+#grid25 .gem:disabled,
+#grid25 .hit:disabled {
+  opacity: 1;
+  background: #103e3e;
+  border-color: #2d8373;
+}
+#grid25 .hit:disabled {
+  background: #5b2037;
+  border-color: #e45178;
+}
+#grid25 svg {
+  width: 72%;
+  max-height: 100%;
+  filter: drop-shadow(0 3px 6px #0005);
+  animation: pop 0.21s ease-out;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.3) rotate(-17deg);
+  }
+  to {
+    transform: none;
+  }
+}
+#sky {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+}
+#flight {
+  position: absolute;
+  top: 10%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 6px #0e162a;
+}
+#flight b,
+#gauge strong {
+  display: block;
+  font: 800 clamp(36px, 5vw, 68px) Manrope;
+  letter-spacing: -0.05em;
+}
+#flight small,
+#gauge small {
+  letter-spacing: 0.2em;
+  font-weight: 800;
+}
+#pilots,
+#recent {
+  width: 100%;
+  padding: 1rem;
+  overflow: auto;
+  white-space: pre;
+  text-align: center;
+  color: #cadbf1;
+  font-weight: 700;
+}
+#recent {
+  color: #b99aff;
+}
+#gauge {
+  width: 85%;
+  text-align: center;
+}
+#track {
+  height: 13px;
+  border-radius: 12px;
+  position: relative;
+  margin: 3rem 0 1.4rem;
+}
+#track i {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 7px;
+  transform: translateX(-50%);
+  height: 30px;
+  background: white;
+  box-shadow: 0 2px 10px #000;
+  border-radius: 5px;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+}
+#err:empty {
+  display: none;
+}
+@media (max-width: 700px) {
+  dialog.arcade {
+    padding: 0.85rem;
+  }
+  #arc-layout {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+  #arc-visual {
+    height: min(84vw, 36dvh);
+  }
+  #arc-visual.plinko {
+    height: min(89vw, 39dvh);
+  }
+  #bet-box {
+    gap: 0.65rem;
+    padding: 0.85rem;
+  }
+  .arcade .top,
+  #arc-tabs {
+    margin-bottom: 0.55rem;
+  }
+  #arc-tabs button {
+    padding: 0.35rem;
+  }
+  #arc-result {
+    font-size: 1rem;
+  }
+  #params label:has(output) {
+    flex: 1;
+  }
+  #play {
+    min-height: 44px;
+  }
+}
+@media (max-height: 520px) and (min-width: 610px) {
+  dialog.arcade {
+    padding: 0.55rem;
+  }
+  #arc-layout {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  #arc-visual {
+    height: max(240px, 65dvh);
+  }
+  #bet-box {
+    gap: 0.35rem;
+    padding: 0.45rem;
+  }
+  .arcade .top,
+  #arc-tabs {
+    margin-bottom: 0.2rem;
+  }
+  .arcade button,
+  .arcade input,
+  .arcade select {
+    min-height: 32px;
+    padding: 0.32rem;
+  }
+  #play {
+    min-height: 37px;
+  }
+}
+#cameras button {
+  flex-shrink: 0;
+}
+@media (min-width: 781px) {
+  #cameras select {
+    width: auto;
+  }
+}
+@media (max-width: 390px) {
+  #cameras button {
+    padding-inline: 0.45rem;
+  }
+}
+@media (max-width: 609px) and (max-height: 680px) {
+  dialog.arcade {
+    padding: 0.55rem;
+  }
+  #arc-layout {
+    gap: 0.4rem;
+  }
+  #arc-tabs,
+  .arcade .top {
+    margin-bottom: 0.3rem;
+  }
+  #arc-tabs {
+    padding: 0.2rem;
+  }
+  #arc-tabs button,
+  .arcade .top button {
+    min-height: 32px;
+    padding: 0.3rem;
+  }
+  #bet-box {
+    gap: 0.38rem;
+    padding: 0.6rem;
+  }
+  #bet-box label {
+    gap: 0.2rem;
+  }
+  #stake button,
+  #stake input,
+  #params select {
+    min-height: 34px;
+    padding: 0.35rem;
+  }
+  #play {
+    min-height: 40px;
+    padding: 0.42rem;
+  }
+  #arc-visual,
+  #arc-visual.plinko {
+    height: 35dvh;
+  }
+}

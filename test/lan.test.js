@@ -143,6 +143,32 @@ test(
           r.actor === 'admin' && r.amount === -30 && r.reason === 'Control de la sala' && Date.parse(r.stamp),
       ),
     )
+    guest.send('emote', { style: 'wave' })
+    const dance = await admin.take('state', (s) => find(s.players, p.id)?.emote?.style === 'wave')
+    assert.ok(find(dance.players, p.id).emote.at)
+    for (const ws of [guest, admin]) ws.send('arcade', { op: 'open', key: 'crash' })
+    const flight = (await guest.take('state', (s) => s.arcade?.crash)).arcade.crash
+    guest.send('arcade', { op: 'bet', key: 'crash', n: 35, id: flight.id })
+    const watched = (await admin.take('state', (s) => s.arcade?.crash?.players.length === 1)).arcade
+    assert.equal(watched.crash.id, flight.id)
+    assert.equal(watched.crash.players[0].n, 35)
+    assert.equal(watched.round, null)
+    assert.ok(!('limit' in watched.crash))
+    admin.send('arcade', { op: 'close' })
+    const refunded = await manage('table', { key: 'crash', command: 'reset' })
+    assert.equal(find(refunded, p.id).chips, 9970)
+    guest.send('arcade', { op: 'open', key: 'mines' })
+    guest.send('arcade', { op: 'bet', key: 'mines', mines: 3, n: 50 })
+    const pending = (await guest.take('state', (s) => s.arcade?.round?.mines === 3)).arcade.round
+    assert.ok(!('bombs' in pending))
+    await guest.close()
+    guest = await connect(port)
+    guest.send('resume', { code, token })
+    const reopened = await guest.take('state')
+    assert.equal(reopened.arcade.round.id, pending.id)
+    assert.ok(!('bombs' in reopened.arcade.round))
+    assert.equal(reopened.profile.held, 50)
+    await manage('table', { key: 'mines', command: 'disable' })
     const aux = await connect(port)
     aux.send('join', { code, name: 'OtraCuenta' })
     const newUser = (await aux.take('state')).profile

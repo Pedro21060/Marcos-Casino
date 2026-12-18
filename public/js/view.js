@@ -54,7 +54,18 @@ export class World {
     new ResizeObserver(() => this.resize()).observe(canvas)
     this.resize()
     canvas.oncontextmenu = (e) => e.preventDefault()
+    document.addEventListener('pointerlockchange', () => {
+      this.drag = null
+      this.loose = false
+      if (document.pointerLockElement && (this.locked || this.me?.table)) document.exitPointerLock()
+      this.onHover?.()
+    })
+    document.addEventListener('pointerlockerror', () => this.fallbackLook())
+    document.addEventListener('mousemove', (e) => {
+      if (document.pointerLockElement === canvas && !this.locked) this.turn(e.movementX, e.movementY)
+    })
     canvas.onpointerdown = (e) => {
+      if (document.pointerLockElement === canvas) return
       this.drag = {
         x: e.clientX,
         y: e.clientY,
@@ -66,16 +77,16 @@ export class World {
       canvas.setPointerCapture(e.pointerId)
     }
     canvas.onpointermove = (e) => {
+      if (document.pointerLockElement === canvas) return
+      if (this.loose && e.pointerType === 'mouse' && !this.drag && !this.locked) {
+        this.turn(e.movementX, e.movementY)
+        return
+      }
       const d = this.drag
       if (d && (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5 || d.moved)) {
         d.moved = true
         if (['first', 'third', 'free'].includes(this.mode)) {
-          this.yaw += (e.clientX - d.lastX) * 0.004 * options.sense
-          this.pitch = T.MathUtils.clamp(
-            this.pitch + (e.clientY - d.lastY) * 0.004 * options.sense * (options.invert ? -1 : 1),
-            -1.25,
-            1.42,
-          )
+          this.turn(e.clientX - d.lastX, e.clientY - d.lastY)
         }
         d.lastX = e.clientX
         d.lastY = e.clientY
@@ -93,6 +104,34 @@ export class World {
     canvas.onwheel = (e) => {
       this.zoom = T.MathUtils.clamp(this.zoom + Math.sign(e.deltaY) * 0.08, 0.57, 1.42)
       e.preventDefault()
+    }
+  }
+  turn(x, y) {
+    this.yaw += x * 0.004 * options.sense
+    this.pitch = T.MathUtils.clamp(
+      this.pitch + y * 0.004 * options.sense * (options.invert ? -1 : 1),
+      -1.25,
+      1.42,
+    )
+  }
+  fallbackLook() {
+    if (this.locked || this.me?.table) return
+    this.loose = true
+    this.onHover?.()
+  }
+  releaseLook() {
+    this.loose = false
+    if (document.pointerLockElement) document.exitPointerLock()
+    this.onHover?.()
+  }
+  async look() {
+    if (document.pointerLockElement || this.loose) return this.releaseLook()
+    if (this.locked || this.me?.table) return
+    this.dest = null
+    try {
+      await this.canvas.requestPointerLock()
+    } catch {
+      this.fallbackLook()
     }
   }
   resize() {
@@ -210,6 +249,7 @@ export class World {
       this.dest = null
       this.keys.clear()
       this.hover(null)
+      this.releaseLook()
       this.camera(this.me.table ? 'table' : 'first')
     }
   }
@@ -336,7 +376,7 @@ export class World {
           walk = Math.min(1, a.root.position.distanceTo(goal) * 5)
         a.root.position.lerp(goal, f)
         a.root.rotation.y = pi - (mine ? this.yaw : v.yaw)
-        a.animate(time, walk)
+        a.animate(time, walk, { emote: v.emote })
       }
     }
     const eye = (x, y, z, tx, ty, tz) => {
@@ -361,7 +401,8 @@ export class World {
       if (mode !== 'free') origin.y = 1.69
       cam.position.copy(origin)
       if (mode === 'third') {
-        cam.position.addScaledVector(aim, -2.35)
+        cam.position.addScaledVector(aim, me.emote ? -2.85 : -2.35)
+        if (me.emote) origin.y -= 0.74
         cam.position.y += 0.62
         cam.position.x = T.MathUtils.clamp(cam.position.x, -10.68, 10.68)
         cam.position.z = T.MathUtils.clamp(cam.position.z, -7.53, 7.53)

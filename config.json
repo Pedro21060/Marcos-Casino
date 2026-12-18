@@ -15,7 +15,11 @@
     "blackjack": true,
     "poker": true,
     "slot1": true,
-    "slot2": true
+    "slot2": true,
+    "plinko": true,
+    "mines": true,
+    "crash": true,
+    "dice": true
   },
   "maxRooms": 48,
   "emptyMinutes": 120

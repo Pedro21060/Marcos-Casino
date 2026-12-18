@@ -73,7 +73,9 @@ Usa un navegador actualizado con WebGL 2 y sonido multimedia. La primera pulsaci
 
 | Acción | Móvil | Ordenador |
 | --- | --- | --- |
-| Moverse y orientarse | Joystick a la izquierda y arrastre sobre el escenario | WASD, ZQSD o flechas y arrastre con ratón |
+| Moverse y orientarse | Joystick a la izquierda y arrastre sobre el escenario | WASD, ZQSD o flechas. Pulsa **F** o **Mirar** para girar sin mantener el clic. **Esc** o **F** libera el puntero |
+| Pantalla completa | ⛶ si el navegador lo permite | ⛶ en la barra de cámara |
+| Bailar en el salón | Bailes | B o Bailes |
 | Acercarse a una mesa | Tocar el destino o la barra inferior | Clic en el destino o E al acercarse |
 | Observar | Observar y elegir una zona | V al acercarse o clic derecho en el salón |
 | Cambiar cámara | Selector de arriba a la derecha | Selector o C |
@@ -84,7 +86,22 @@ Usa un navegador actualizado con WebGL 2 y sonido multimedia. La primera pulsaci
 
 Los botones se adaptan al formato vertical u horizontal. Si una barra ocupa más espacio que la pantalla, desliza el dedo dentro de ella. La cámara libre permite mirar sin desplazar el avatar.
 
+En el salón, **Bailes** permite elegir Disco, Shuffle, Robot u Ola. Se activa la tercera persona para que puedas verte. Los demás jugadores ven el mismo baile. Dura diez segundos y puedes detenerlo caminando, sentándote o eligiendo **Parar**.
+
 ## 4. Juegos y diálogos
+
+### Arcade
+
+Abre **Arcade** en la barra inferior o en el menú del salón. Si estás en una mesa, sal de ella primero. Todos los juegos usan las mismas fichas virtuales, límites e historial de la sala. El cobro mostrado incluye la apuesta y se redondea hacia abajo a fichas enteras. El neto indica cuánto ha cambiado el saldo.
+
+- **Plinko.** Elige entre 8 y 16 filas, riesgo bajo, medio o alto y tandas de 1, 5 o 10 bolas. La apuesta es por bola y el máximo se aplica a la tanda. Los multiplicadores aparecen debajo de las clavijas. El servidor sortea la dirección en cada impacto y el navegador anima cada tramo con gravedad y rebote. Se liquida cada bola por separado.
+- **Minas.** Escoge de 1 a 24 minas y pulsa **Iniciar partida**. Toca una casilla para descubrirla. Cada gema aumenta el multiplicador y habilita **Retirar**. Al encontrar la última gema cobras automáticamente. Una mina pierde la apuesta. Si te desconectas, tienes 45 segundos para volver. Después se cobra lo descubierto o se devuelve la apuesta si no llegaste a abrir ninguna casilla.
+- **Crash.** Quienes abren esta pestaña en la misma sala comparten vuelo. Apuesta en la cuenta atrás de ocho segundos. Desde el despegue, pulsa **Retirar** antes del impacto. Importa el momento en que el servidor recibe la petición. El multiplicador puede detenerse desde 1,00× y llega como máximo a 100×. El vuelo sigue si pierdes conexión.
+- **Dados.** Selecciona la dirección y una probabilidad del 2 % al 95 %. El servidor sortea un valor entre 0,00 y 99,99. Con el 40 % ganas por debajo de 40 o desde 60 inclusive, según la dirección. El indicador verde señala la zona ganadora.
+
+El creador puede reiniciar, abrir o cerrar cada juego en **Administrar → Arcade**. Escribe el motivo en el campo de operaciones de mesa. Cerrar o reiniciar devuelve las apuestas aún pendientes. Las tiradas de Dados y Plinko se liquidan al lanzarlas. Los resultados se muestran al terminar la animación.
+
+### Mesas y máquinas
 
 **Ruleta europea.** Elige ficha y pulsa un número, línea o cruce. Un caballo entre dos números paga 17 a 1 y un cuadro entre cuatro, 8 a 1. El pleno paga 35 a 1. También hay calles, seisenas, docenas, columnas, colores, paridad y mitades. El cero solo paga las jugadas que lo incluyan. En **Tapete +** puedes elegir el tipo de jugada y tocar directamente una combinación. **Quitar ficha** activa el modo de retirada dentro del panel. Deshacer, rehacer, limpiar y repetir la ronda previa están disponibles mientras se aceptan apuestas. La bola sigue una simulación física simplificada que el servidor resuelve y el cliente reproduce.
 
@@ -135,6 +152,6 @@ Abre [http://localhost:3000](http://localhost:3000) o ejecuta `bash start-client
 
 ### Módulos y pruebas
 
-`server.js` sirve la web y el canal de partidas. `server/rooms.js` asigna salas y permisos. `server/hall.js` aplica movimientos, turnos y asientos. `server/store.js` y `server/admin.js` gestionan SQLite y ajustes. Cada motor usa las funciones comunes de `server/economy.js`. El navegador recibe las cartas que le corresponden. El código 3D está en `public/js/`, con controles táctiles en `touch.js`.
+`server.js` sirve la web y el canal de partidas. `server/rooms.js` asigna salas y permisos. `server/hall.js` aplica movimientos, turnos y asientos. `server/store.js` y `server/admin.js` gestionan SQLite y ajustes. `server/arcade.js` usa el generador aleatorio de Node y conserva en el servidor las minas ocultas y el punto de impacto. `public/js/odds.js` contiene las fórmulas compartidas. Cada motor usa las funciones comunes de `server/economy.js`. El navegador recibe las cartas que le corresponden. El código 3D está en `public/js/`, con controles táctiles en `touch.js`.
 
 `npm test` comprueba juegos, tipos de apuesta, reservas, temporizadores, audio, aislamiento de salas, perfiles, reconexión y recuperación de datos. Los ensayos crean bases temporales. Ejecútalos con los valores de fábrica de `config.json`.

@@ -132,7 +132,12 @@ function connect() {
 addEventListener('keydown', (e) => {
   startSound()
   if (!ui.s || ui.modal.open || e.target.matches('input,select,textarea') || e.repeat) return
-  if (e.key === 'Escape') ui.open('menu')
+  if (e.code === 'KeyF' && !ui.k) return world.look()
+  if (e.code === 'KeyB' && !ui.k) return ui.click({ ui: 'dances' })
+  if (e.key === 'Escape') {
+    if (world.loose || document.pointerLockElement) return world.releaseLook()
+    ui.open('menu')
+  }
   if (e.key === 'Enter' && !e.target.matches('button')) {
     e.preventDefault()
     ui.open('chat')
@@ -160,7 +165,8 @@ let phaseTime = 0,
   tick = -1
 function frame(ms) {
   const time = Date.now() + offset
-  world.draw(ms, time)
+  if (ui.panel === 'arcade') ui.arcade.draw(time)
+  else world.draw(ms, time)
   if (ui.s && ms - phaseTime > 80) {
     voice.tick(time)
     touch()
